@@ -102,7 +102,7 @@ def compare_models(packet,root=Path('.')):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('packet',type=Path);a=p.parse_args()
-    try:result=compare_models(json.loads(a.packet.read_text()),a.packet.parent)
+    try:result=compare_models(json.loads(a.packet.read_text(encoding="utf-8-sig")),a.packet.parent)
     except (ValueError,KeyError,TypeError,OSError) as exc:p.exit(2,str(exc)+'\n')
     print(json.dumps(result,indent=2));return 1 if result['state']=='PARTIAL' else 0
 
