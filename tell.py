@@ -1,3 +1,4 @@
+# Private - personal, financial, and mental-health data
 import sys, re, json, os, hashlib, datetime
 from pathlib import Path
 from decimal import Decimal
@@ -1459,6 +1460,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="TELL — exact, sourced rule reasoning")
     parser.add_argument("--version", action="version", version="TELL " + VERSION)
     commands = parser.add_subparsers(dest="command", required=True)
+    matrix = commands.add_parser("matmul", help="multiply exact JSON matrices")
+    matrix.add_argument("packet", help="JSON file or - for stdin")
     for command in ("run", "query", "lint", "verify", "analyze", "scenario", "robust"):
         sub = commands.add_parser(command); sub.add_argument("file")
         if command in ("run", "query", "lint", "analyze", "scenario", "robust"):
@@ -1492,6 +1495,9 @@ if __name__ == "__main__":
     plan.add_argument("--width", type=positive, default=3)
     plan.add_argument("--budget", type=positive, default=1000)
     args = parser.parse_args()
+    if args.command == "matmul":
+        from matrix_math import run_packet
+        raise SystemExit(run_packet(args.packet))
     limits = {k: getattr(args, k) for k in ("max_facts", "max_rounds", "max_bindings") if hasattr(args, k)}
     if args.command == "explain-gain":
         from tell_advanced import explain_gain
